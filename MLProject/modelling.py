@@ -1,4 +1,6 @@
 from pathlib import Path
+import sys
+import types
 
 import mlflow
 import mlflow.sklearn
@@ -10,7 +12,6 @@ from sklearn.model_selection import train_test_split
 
 DATA_PATH = Path("student_performance_preprocessing/student_performance_clean.csv")
 TARGET_COLUMN = "FinalGrade"
-EXPERIMENT_NAME = "Student_Performance_CI"
 
 
 def main():
@@ -24,10 +25,14 @@ def main():
         random_state=42,
     )
 
-    mlflow.set_experiment(EXPERIMENT_NAME)
+    if "torch" not in sys.modules:
+        torch_stub = types.ModuleType("torch")
+        torch_stub.Tensor = type("Tensor", (), {})
+        sys.modules["torch"] = torch_stub
+
     mlflow.sklearn.autolog()
 
-    with mlflow.start_run(run_name="ci_random_forest"):
+    with mlflow.start_run():
         model = RandomForestRegressor(
             n_estimators=200,
             random_state=42,
