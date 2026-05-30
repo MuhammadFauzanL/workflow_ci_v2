@@ -1,0 +1,7 @@
+name: student_performance_training
+
+conda_env: conda.yaml
+
+entry_points:
+  main:
+    command: "python modelling.py"
